@@ -10,7 +10,7 @@ from raiflow import shield
 
 # The AI Model we are testing
 # We'll use your Gemma 4 key to simulate a high-end RAG answer
-API_KEY = "AIzaSyBUmFjjadYXFnCES29VcKdTxK9M48y2u40"
+API_KEY = os.environ.get("GEMINI_API_KEY", "YOUR_API_KEY_HERE")
 MODEL_URL = f"https://generativelanguage.googleapis.com/v1beta/models/gemma-4-31b-it:generateContent?key={API_KEY}"
 
 @shield(policy="eu_ai_act_real")

@@ -49,14 +49,23 @@ body{font-family:system-ui,-apple-system,'Segoe UI',sans-serif;background:var(--
 .btn-run:disabled{opacity:.4;cursor:not-allowed;transform:none;box-shadow:none}
 .spinner{width:14px;height:14px;border:2px solid rgba(255,255,255,.3);border-top-color:white;border-radius:50%;animation:spin .7s linear infinite;display:none}
 @keyframes spin{to{transform:rotate(360deg)}}
+/* ── Score banner ── */
+.score-banner{background:var(--surface2);border:1px solid var(--border2);border-radius:13px;padding:16px 14px;display:flex;flex-direction:column;gap:12px}
+.score-top{display:flex;align-items:center;gap:12px}
+.score-circle{width:68px;height:68px;border-radius:50%;border:3px solid var(--muted);display:flex;flex-direction:column;align-items:center;justify-content:center;flex-shrink:0;transition:border-color .4s}
+.score-circle.low{border-color:var(--green)}.score-circle.medium{border-color:var(--amber)}.score-circle.high{border-color:var(--orange)}.score-circle.critical{border-color:var(--red)}
+.score-num{font-size:20px;font-weight:800;font-family:monospace;line-height:1}
+.score-pct{font-size:10px;color:var(--muted)}
+.score-right{display:flex;flex-direction:column;gap:4px}
+.risk-badge{display:inline-block;font-size:11px;font-weight:700;padding:3px 10px;border-radius:99px}
 /* ── Tab nav ── */
-.tab-nav{display:flex;gap:4px;align-items:center;margin-left:24px}
+.tab-nav{display:flex;gap:4px;align-items:center}
 .tab-btn{background:none;border:1px solid transparent;color:var(--muted);padding:5px 14px;border-radius:7px;font-size:12px;font-weight:600;cursor:pointer;transition:all .15s}
 .tab-btn:hover{color:var(--text);background:rgba(255,255,255,.04)}
 .tab-btn.active{color:#6daa80;border-color:rgba(74,124,89,.4);background:rgba(74,124,89,.08)}
 /* ── Audit trail panel ── */
-.audit-panel{display:none;flex:1;overflow-y:auto;padding:16px;flex-direction:column;gap:10px}
-.audit-panel.visible{display:flex}
+.audit-panel{display:none;flex:1;overflow-y:auto;padding:16px}
+.audit-panel.visible{display:flex;flex-direction:column;gap:10px}
 .audit-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;gap:10px;color:var(--muted);text-align:center;padding:40px}
 .audit-empty-title{font-size:16px;font-weight:700;color:var(--text)}
 .audit-empty-sub{font-size:12px;line-height:1.6;max-width:380px}
@@ -172,7 +181,7 @@ body{font-family:system-ui,-apple-system,'Segoe UI',sans-serif;background:var(--
 <!-- ── Topbar ── -->
 <nav class="topbar">
   <div class="logo">
-    <img src="/raiflow-icon.svg" width="32" height="32" alt="RaiFlow" style="border-radius:7px;object-fit:contain">
+    <img src="/raiflow-icon.svg" width="32" height="32" alt="RaiFlow" style="display:block;flex-shrink:0;border-radius:7px;object-fit:contain">
     <span class="logo-text">RaiFlow</span>
   </div>
   <div class="tab-nav">
@@ -293,7 +302,7 @@ body{font-family:system-ui,-apple-system,'Segoe UI',sans-serif;background:var(--
   <main class="right-panel">
 
     <!-- Live feed -->
-    <div class="live-section">
+    <div class="live-section" id="live-section">
       <div class="live-header">
         <span class="pulse-dot"></span>
         <span>Live Feed</span>
@@ -326,7 +335,7 @@ body{font-family:system-ui,-apple-system,'Segoe UI',sans-serif;background:var(--
         <div class="audit-empty-title">No audit events yet</div>
         <div class="audit-empty-sub">Start the interceptor proxy with <code style="background:rgba(255,255,255,.06);padding:1px 6px;border-radius:4px;font-size:11px">raiflow intercept --target http://localhost:7860</code> then point your client at the proxy. Every request/response will appear here.</div>
       </div>
-      <div id="audit-content" style="display:none;display:flex;flex-direction:column;gap:10px">
+      <div id="audit-content" style="display:none;flex-direction:column;gap:10px">
         <div style="display:flex;align-items:center;gap:10px;flex-shrink:0">
           <div class="audit-stats-bar" id="audit-stats-bar" style="flex:1"></div>
           <button class="audit-refresh-btn" onclick="loadAuditTrail()">&#8635; Refresh</button>
@@ -862,15 +871,22 @@ document.addEventListener('DOMContentLoaded', function() {
 // ── Tab switching ─────────────────────────────────────────────────────────────
 function switchTab(tab) {
   var isAudit = tab === 'audit';
-  // Toggle tab button styles
   document.getElementById('tab-compliance').classList.toggle('active', !isAudit);
   document.getElementById('tab-audit').classList.toggle('active', isAudit);
-  // Toggle panels
-  document.getElementById('cards-section').style.display = isAudit ? 'none' : '';
-  document.getElementById('live-section').style.display  = isAudit ? 'none' : '';
-  document.getElementById('audit-panel').classList.toggle('visible', isAudit);
-  // Load audit trail when switching to it
-  if (isAudit) loadAuditTrail();
+  // Right panel sections
+  var liveSection   = document.getElementById('live-section');
+  var cardsSection  = document.getElementById('cards-section');
+  var auditPanel    = document.getElementById('audit-panel');
+  if (isAudit) {
+    liveSection.style.display  = 'none';
+    cardsSection.style.display = 'none';
+    auditPanel.classList.add('visible');
+    loadAuditTrail();
+  } else {
+    liveSection.style.display  = '';
+    cardsSection.style.display = '';
+    auditPanel.classList.remove('visible');
+  }
 }
 
 // ── Audit trail loader ────────────────────────────────────────────────────────
@@ -891,6 +907,7 @@ function loadAuditTrail() {
 
       empty.style.display   = 'none';
       content.style.display = 'flex';
+      content.style.flexDirection = 'column';
 
       // Stats bar
       var passed   = events.filter(function(e) { return e.audit_fast && e.audit_fast.passed; }).length;
