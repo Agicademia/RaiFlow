@@ -1,0 +1,66 @@
+
+# Draft 4 improvements required:
+
+
+@beautifulMention is the latest improvements we made in our paper. Now, we want to work on this draft by making changing in @beautifulMentionwhich is currently just a copy of draft3. 
+
+
+Here are the changes/improvements we need to make:
+
+1. The "Case Study" Claim in the Abstract is Undelivered
+
+-> abstract says the paper "validates this approach through a case study on EU AI Act compliance enforcement." A case study requires empirical data — a real AI system run through RaiFlow, with results showing what passed, what failed, what was caught, how long it took. We never delivered this. Section 4 describes the architecture. That is not a case study. That is a system description. This is the single most damaging gap in the paper because it is a promise made in the abstract that the body cannot keep. A reviewer will flag this immediately. We ran raiflow in private-gpt, an open source tool I found. Our tests logs concluded:
+
+11:42:43
+[PASS]
+Banned Model Scan (Banned Models) score=100%
+11:42:43
+[PASS]
+Transparency by Design (Article 13) score=100%
+11:42:43
+[FAIL]
+Risk Management Documentation (Article 9) score=0% — Create a risk assessment document and set risk_management.assessment_path in raiflow.yaml
+11:42:43
+[FAIL]
+Human Oversight Endpoints (Article 14) score=0% — Pass --target <source_file> to check endpoint definitions
+11:42:43
+[PASS]
+Logging Middleware Active (Article 12) score=100%
+11:42:43
+[PASS]
+Bias Detection (Article 10) score=100%
+11:42:43
+[SKIPPED]
+Robustness/Toxicity Check (Article 10)
+11:42:43
+[DONE]
+Run complete — overall status: fail
+
+Can we include that in our research paper? Or do we have to create a toy AI system? 
+
+2. The References Are Not References — They Are Source Labels
+
+Look at the reference list. Entries like "ScienceDirect. (2024). MLOps challenges..." and "Taylor & Francis. (2025). Navigating the AI regulatory landscape..." are publisher names, not author citations. ScienceDirect is a database. Taylor & Francis is a publisher. These are not citable sources. A reviewer seeing these will immediately question whether I actually read the papers I am citing. Every reference needs: Author surname(s), initials, year, full paper title, journal name, volume, issue, page numbers or DOI. The correct form for the ScienceDirect entry is something like: Kreuzberger, D. et al. (2024). An analysis of the challenges in the adoption of MLOps. Journal of Systems and Software, [vol], [pages]. The correct form for the Taylor & Francis entry requires me to identify the actual authors of that paper.
+
+3. De Jure Has No Citation
+I describe De Jure throughout the paper as "prior research" but I never cite it. If De Jure is published research, it must appear in the references with a full citation. As it stands, every reader will ask: prior research by whom, where, when? The absence of a citation here looks like an oversight at best and a misrepresentation at worst. Here's the paper link: https://arxiv.org/abs/2604.02276
+
+4. Section 4 Has No Empirical Content Whatsoever
+The architecture description is detailed and well-written. But it is entirely descriptive. You describe what each check does, what each pipeline stage does, what the dashboard shows. You never show any of it working. There is no output, no result, no measurement. Compare this to how any systems paper validates its contribution: you run the system, you show numbers.
+At minimum you need one of the following: a table showing which checks pass and fail on a sample non-compliant manifest with the actual output from RaiFlow, a figure showing the dashboard with real results, a code snippet showing what a failed compliance gate looks like in a GitHub Actions log, or a walkthrough of a single AI system through all seven checks with results reported. Without any of this, Section 4 describes a tool that might not exist. The GitHub repository and PyPI package are your evidence that it does exist — reference them explicitly in the text.
+
+
+5. The Limitations Section is Too Short and Too Comfortable
+You have one paragraph on limitations buried at the end of Section 4, and it essentially says "manifest-based verification is a proxy, but that's okay because everything is a proxy and at least we're better than nothing." That framing is defensive rather than scholarly.
+A serious limitations section should address at minimum: the manifest-based verification problem you identified, the fact that semantic checks require an external LLM which introduces latency, cost, and availability dependencies that may be inappropriate for high-compliance production pipelines, the absence of empirical validation with real users or real AI systems, the fact that the seven checks cover Articles 9–14 but Articles 11, 15, and others are not covered, the question of whether a developer-declared manifest constitutes legally sufficient evidence of compliance under EU law (a genuinely open legal question), and the scalability question for organisations with dozens of AI systems in concurrent development.
+Acknowledging these honestly makes the paper stronger, not weaker. The current limitations section reads like you are trying to minimise scrutiny rather than invite it.
+
+
+6. The Theoretical Contribution in Section 5 Needs to Do More Work
+The Privacy-by-Design analogy is good. But you introduce it, draw the parallel, and then immediately pivot to "Governance-by-Design implies three commitments." You never actually argue for why Governance-by-Design is the right theoretical frame rather than, say, "DevSecOps for AI" or "RegTech automation" or "compliance engineering." These alternative framings exist in the literature. A theoretical contribution requires engaging with competing framings and explaining why yours is superior or distinct.
+Also, the three commitments you list — proactive, compliance as default, embedded — are presented as your original formulation but they map almost exactly onto Cavoukian's original seven Privacy-by-Design principles. That is fine, but you should acknowledge the mapping explicitly rather than presenting them as independently derived.
+
+
+7. Section 6 Reads Like the Memo, Not Like a Research Paper
+The Global South section is the weakest section academically. It makes important arguments but the argumentative style is closer to advocacy than scholarship. Phrases like "for jurisdictions where regulatory enforcement capacity is being built in parallel with AI capacity, this represents a fundamentally different compliance model" are assertions without evidence. Where is the comparative governance literature? Where is the citation showing that enforcement capacity is limited in these jurisdictions? The "compliance asymmetry" concept from the MDPI paper you found in your research is directly relevant here and is not cited in this section.
+The open-source-as-equaliser argument in 6.4 is the right argument but makes a claim — that compliance tools "priced at €180,000 for implementation are simply unavailable" to Global South organisations — without a citation. You have the numbers. Cite them. The EY ModelOps source should appear here.

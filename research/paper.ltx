@@ -1,0 +1,142 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{hyperref}
+\usepackage{booktabs}
+\usepackage{geometry}
+\usepackage{titlesec}
+\usepackage{enumitem}
+
+\geometry{margin=1in}
+
+\title{RaiFlow: A Compliance-as-Code Framework for Operationalising AI Legal Accountability in Continuous Deployment Pipelines}
+\author{Vaibhav Tiwari \\ \textit{Independent Researcher, AI Governance and Safety Engineering}}
+\date{April 2026}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+The rapid formalisation of AI regulation — most significantly through the European Union Artificial Intelligence Act (Regulation (EU) 2024/1689) — introduces a structural accountability problem that existing compliance infrastructure is not designed to solve. High-risk AI obligations under Articles 9 through 14 of the Act are not episodic requirements; they are continuous ones. Article 9, in particular, mandates that risk management operate as an iterative process running across the entire lifecycle of a high-risk AI system. Post-hoc audits, by construction, cannot satisfy a continuous legal obligation.
+
+This paper presents \textbf{RaiFlow}, an open-source Compliance-as-Code framework that addresses this gap by embedding regulatory enforcement directly within Continuous Integration and Continuous Deployment (CI/CD) pipelines — the automated workflows that govern every code change before it reaches production. Drawing on a two-layer architecture, RaiFlow decouples the high-complexity problem of legal rule extraction (handled offline by the \textit{De Jure} curation pipeline, building on prior research) from the low-latency problem of runtime enforcement (handled by RaiFlow's deterministic compliance gates). The result is a system in which non-compliant AI models cannot be deployed, not because a regulator intervened, but because the engineering infrastructure itself prevents it.
+
+We situate this contribution within the emerging theoretical paradigm of \textit{Governance-by-Design} — an extension of Privacy-by-Design principles into the domain of AI legal accountability. We further evaluate RaiFlow's relevance to South Asian AI governance landscapes, with particular attention to India's November 2025 AI Governance Guidelines and the implications of the EU Act's extraterritorial scope for Indian AI producers.
+\end{abstract}
+
+\textbf{Keywords:} EU AI Act, Compliance-as-Code, AI Governance, CI/CD, DevSecOps, Governance-by-Design, MLOps, India AI Governance
+
+\section{Introduction}
+The deployment of high-risk artificial intelligence systems sits at an increasingly precarious intersection of innovation velocity and legal accountability. Developer teams release model updates in hours. Legal compliance reviews operate in weeks. The gap between these two timelines is not merely an operational inconvenience; it is the mechanism by which legal obligations become unenforceable in practice.
+
+The EU Artificial Intelligence Act, which entered into force on 1 August 2024, represents the most consequential regulatory intervention in AI governance to date. Its obligations for high-risk AI systems — encompassing risk management, data governance, technical documentation, logging, transparency, and human oversight — are binding, specific, and subject to penalties of up to €35 million or 7\% of global annual turnover (EU AI Act, Art. 99). By 2 August 2026, the full compliance window closes for the majority of high-risk AI applications.
+
+The question this paper addresses is not whether compliance is required — it clearly is — but \textit{how compliance can be technically operationalised} in organisations where AI systems are developed, modified, and deployed continuously. The answer proposed here is that compliance must be restructured as a property of the engineering workflow itself, not an activity conducted after the fact and adjacent to it.
+
+This paper proceeds as follows. Section 2 analyses the EU AI Act's risk architecture and the specific technical obligations of Articles 9 through 14, making explicit the structural argument that continuous obligations cannot be met by point-in-time audits. Section 3 surveys the four existing categories of compliance solutions and demonstrates that each fails for the same architectural reason. Section 4 presents RaiFlow's dual-layer architecture in technical and legal detail. Section 5 situates RaiFlow within the \textit{Governance-by-Design} theoretical framework. Section 6 addresses implications for the Global South, with specific attention to India's emerging AI governance landscape. Section 7 concludes with a summary of contributions and future directions.
+
+\section{The EU AI Act: Legal Obligations and the Engineering Gap}
+
+\subsection{Risk Architecture and the High-Risk Classification}
+The EU AI Act establishes a four-tier risk taxonomy — unacceptable risk, high risk, limited risk, and minimal risk — with obligations scaling to the level of potential harm. High-risk AI systems, defined by reference to Annex III of the Act, encompass systems deployed in recruitment, credit scoring, education, critical infrastructure management, border control, law enforcement, and the administration of justice. These categories are not marginal edge cases; they constitute a substantial and growing share of commercial AI deployments.
+
+For high-risk systems, the Act imposes six classes of obligations, codified in Articles 9 through 14. The critical legal observation — and the one that drives this paper's technical argument — is the temporal framing of these obligations. They are not obligations to have complied at some prior point; they are obligations to \textit{be} compliant, \textit{continuously}, throughout the system's operational lifecycle.
+
+\subsection{Article-by-Article Analysis: Why Post-Hoc Audits Structurally Fail}
+The following analysis maps each article's obligations to their technical implications and demonstrates why each is structurally incompatible with periodic external audit.
+
+\textbf{Article 9 — Risk Management Systems.} Article 9(1) requires that providers ``establish, implement, document and maintain a risk management system'' understood as ``a continuous iterative process planned and run throughout the entire lifecycle'' of the system. The word \textit{continuous} is not rhetorical; it is the operative legal standard. A point-in-time audit conducted at the moment of market registration satisfies the letter of Article 9(1) for that instant and nothing thereafter. If the system is subsequently retrained, fine-tuned, or its deployment context altered, the obligation restarts. An annual audit cycle cannot track a model that is retrained weekly.
+
+\textbf{Article 10 — Data and Data Governance.} Article 10 requires that training, validation, and testing datasets be subject to ``appropriate data governance and management practices'' and that systems be developed on datasets meeting specified quality criteria. This obligation is violated not at a single moment of non-compliance but continuously, every time a new training cycle begins with datasets that have not been subject to proper governance. Post-hoc audit is intrinsically retrospective; it reviews what was done, not what is being done.
+
+\textbf{Article 12 — Record-Keeping.} Article 12 requires high-risk AI systems to automatically log events with a level of traceability ``appropriate to the intended purpose,'' enabling post-market monitoring. The word \textit{automatically} is precise: logging must be a structural property of the deployed system, not a manually maintained log appended at periodic intervals. An audit that reviews log files cannot establish that those files were generated automatically and continuously — it can only establish that files exist at the time of review.
+
+\textbf{Article 13 — Transparency and Provision of Information.} Article 13 mandates that high-risk AI systems be designed and developed to ensure that their operation is ``sufficiently transparent to enable deployers to interpret the system's output.'' Transparency is not a disclosure event; it is a design property. A transparency statement submitted with a conformity assessment does not establish that the live, deployed system presents interpretable outputs to deployers.
+
+\textbf{Article 14 — Human Oversight.} Article 14 requires that high-risk AI systems be designed so that ``they can be effectively overseen by natural persons,'' including the ability to halt, override, and interpret the system's operation. This is an architectural requirement: the override mechanisms must exist in the deployed system. They cannot be retrofitted after an audit observe their absence.
+
+The following table synthesises this analysis:
+
+\begin{table}[h]
+\centering
+\begin{tabular}{lll}
+\toprule
+Article & Obligation & Why Post-Hoc Audit Fails \\
+\midrule
+Art. 9 & Continuous risk management lifecycle & Audit is point-in-time; lifecycle continues after it \\
+Art. 10 & Data governance, bias documentation & Obligation restarts with every retraining cycle \\
+Art. 12 & Automatic logging of events & Must be verified at deployment; audit reviews artifacts \\
+Art. 13 & Transparency to deployers & A design property; cannot be asserted retroactively \\
+Art. 14 & Human oversight mechanisms & Must exist at deployment; cannot be retrofitted \\
+\bottomrule
+\end{tabular}
+\caption{Structural Failure of Post-Hoc Audits}
+\end{table}
+
+The economic consequences of this compliance gap are substantial. The European Commission's own impact assessment estimated the average compliance cost of a single AI product at €29,277, against a baseline mean development cost of €170,000 — representing approximately 17\% overhead (European Commission Impact Assessment, 2021).
+
+\section{The Compliance Gap: Why Existing Solutions Fail}
+A 2023 systematic review of AI governance literature identified incorporating AI governance into AI system development and operations — specifically DevOps and MLOps — as a critical future research direction (Birkstedt et al., 2023).
+
+\subsection{Enterprise GRC Platforms}
+Enterprise GRC platforms address the administrative scaffolding of compliance. These platforms are designed for legal and compliance departments, not engineering teams. They do not integrate with CI/CD pipelines. They cannot block a deployment. When an organisation using such a platform releases a model update, the platform's compliance state reflects the last audit.
+
+\subsection{AI Governance Platforms}
+Common AI model governance tools focus on model cards and impact assessments. Their primary contribution is documentation, not enforcement. They help organisations produce evidence of compliance but do not prevent deployment of a non-compliant system.
+
+\subsection{General GRC Automation Tools}
+A newer generation of compliance automation tools integrates with software infrastructure but treats the EU AI Act as a checklist framework. They lack the semantic understanding necessary to evaluate whether policies substantively satisfy the statutory text.
+
+\subsection{Professional Services}
+Professional advisory firms offer audits as a service, producing reports rather than systems. The report documents the compliance posture of the AI system at the time of engagement but does not modify the CI/CD pipeline.
+
+\subsection{The Shift-Left Imperative}
+Software engineering resolved an analogous problem via ``shift-left testing'': automated quality checks embedded in CI/CD pipelines. RaiFlow applies this principle to the problem of continuous AI legal accountability.
+
+\section{RaiFlow: Architecture and Implementation}
+
+\subsection{Design Principles}
+RaiFlow is built on three design principles:
+\begin{enumerate}
+    \item \textbf{Continuity:} Compliance checks must run at every deployment event.
+    \item \textbf{Determinism:} The outcome of a compliance check must be unambiguous.
+    \item \textbf{Developer-centricity:} The friction of compliance must be experienced by the developer.
+\end{enumerate}
+
+\subsection{Layer One: The De Jure Curation Pipeline}
+The current regulation is dense and not machine-readable. RaiFlow addresses this through the \textit{De Jure} pipeline — an automated extraction system that employs an iterative LLM-as-a-Judge feedback loop to convert unstructured regulatory PDFs into machine-readable rule sets. The output is a verified specification, ensuring that enforcement checks are both legally grounded and computationally lightweight.
+
+\subsection{Layer Two: RaiFlow — The Enforcement Engine}
+The enforcement layer operationalises the De Jure specification as deterministic deployment gates.
+
+\subsubsection{The Compliance Manifest}
+The \texttt{raiflow.yaml} manifest functions as a legal proxy — the developer's machine-readable attestation of their system's compliance posture.
+
+\subsubsection{The Seven Compliance Checks}
+The enforcement engine executes seven checks, each mapped to a specific statutory provision, including: Banned Model Scan, Article 13 Transparency, Article 9 Risk Management, Article 14 Human Oversight, Article 12 Record-Keeping, Article 10 Bias Detection, and Robustness/Toxicity checks.
+
+\subsubsection{The Multi-Stage Pipeline Integration}
+RaiFlow integrate into four pipeline stages: pre-commit, CI (Compliance Gate), pre-deploy, and post-deploy. Non-compliant systems cannot advance past the compliance gate.
+
+\subsection{The Decoupling Principle}
+The separation of De Jure from RaiFlow ensures regulatory extensibility. New frameworks like NIST AI RMF or India's AI Governance Guidelines plug into the curation layer without requiring modification to the enforcement engine.
+
+\section{Governance-by-Design: Theoretical Framing}
+\textit{Governance-by-Design} extends Privacy-by-Design principles: legal accountability must be embedded in the engineering workflow. RaiFlow addresses the ``WHEN'' gap in governance literature by ensuring governance occurs at every deployment gate.
+
+\section{Implications for the Global South and India}
+For developers in South Asia, particularly India, extraterritorial EU AI Act obligations are an immediate reality. India's November 2025 AI Governance Guidelines advocate a lightweight, adaptive approach. RaiFlow's open-source architecture reduces the compliance cost barrier for SMEs and research institutions in the Global South.
+
+\section{Conclusion}
+RaiFlow restructures compliance as a property of the engineering workflow. Future directions include expanding semantic verification capabilities, incorporating multi-jurisdictional mapping, and conducting empirical evaluation through enterprise pilot deployments.
+
+\section*{References}
+\begin{enumerate}
+    \item European Union. (2024). Regulation (EU) 2024/1689 of the European Parliament and of the Council (Artificial Intelligence Act). \textit{Official Journal of the European Union}.
+    \item Birkstedt, T., Minkkinen, M., Tandon, A., \& Mäntymäki, M. (2023). AI governance: themes, knowledge gaps and future agendas. \textit{Internet Research}, 33(7), 133–167.
+    \item Ministry of Electronics and Information Technology (MeitY). (2025). \textit{India AI Governance Guidelines}. New Delhi.
+    \item National Institute of Standards and Technology. (2023). \textit{Artificial Intelligence Risk Management Framework (AI RMF 1.0)}.
+\end{enumerate}
+
+\end{document}
