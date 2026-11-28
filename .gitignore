@@ -1,39 +1,66 @@
-# Python
+# Environments
+.venv/
+venv/
+env/
+aiengineer/
+mlops1/
+fellowenv/
+.biasdetectiontool/
 __pycache__/
-node_modules/
 *.py[cod]
 *$py.class
-.ipynb_checkpoints/
-
-# Virtual Environment
-.venv/
-env/
-venv/
-ENV/
-
-# Distribution / Beta
+*.pyd
+# Node & Frontend
+node_modules/
+.next/
 dist/
 build/
-*.egg-info/
-.kiro/
-.env
-.vscode/
-
-# Tests
+out/
+.parcel-cache/
+# Testing & caches
 .pytest_cache/
 .coverage
 htmlcov/
-rag_app/
+.mypy_cache/
+.ruff_cache/
 .hypothesis/
-
-# Misc
+# Credentials & secrets
+.env
+.env.local
+.env.*
+!.env.example
+private_keys.*
+credentials.json
+secrets.json
+*.pem
+*.key
+*.p12
+*.pfx
+# Large data files
+*.npz
+*.zip
+*.tar.gz
+# System files
 .DS_Store
 Thumbs.db
 *.log
-raiflow_audit_trail.json
-
-# External test projects (not part of this repo)
+*.tmp
+*.bak
+gemma4good/
 private-gpt/
+# Python
+.ipynb_checkpoints/
+# Virtual Environment
+ENV/
+# Distribution / Beta
+*.egg-info/
+.kiro/
+.vscode/
+# Tests
+rag_app/
+# Misc
+raiflow_audit_trail.json
+# External test projects (not part of this repo)
 startup-define.md
 list_models.py
 extract_official.py
@@ -59,6 +86,5 @@ memo-breakdown.md
 raiflow-memo-gold-standard.md
 raiflow_predeployment_slide_1776409017375.png
 pitch-demo-guide.md
-
 extras/
 research/
